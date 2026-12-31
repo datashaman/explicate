@@ -4,7 +4,6 @@ use App\Enums\TeamRole;
 use App\Models\Team;
 use App\Models\User;
 use App\Models\Workspace;
-use Illuminate\Database\Eloquent\ModelNotFoundException;
 use Livewire\Livewire;
 
 test('workspace switcher shows workspaces for current team', function () {
@@ -46,10 +45,10 @@ test('user cannot switch to workspace from another team', function () {
     $user = User::factory()->create();
     $otherWorkspace = Workspace::factory()->create();
 
-    expect(fn () => Livewire::actingAs($user)
+    Livewire::actingAs($user)
         ->test('workspace-switcher')
         ->call('switchWorkspace', $otherWorkspace->slug)
-    )->toThrow(ModelNotFoundException::class);
+        ->assertNotFound();
 
     expect($user->fresh()->current_workspace_id)->toBeNull();
 });
